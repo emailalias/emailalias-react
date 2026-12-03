@@ -2,10 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useEmailAliasContext } from "./provider";
 import type {
   Alias,
+  AliasContact,
   AsyncState,
   CreateAliasOptions,
+  DeletedAlias,
   Destination,
   AvailableDomain,
+  Rule,
+  RuleInput,
+  SenderFilter,
+  SenderFilterList,
 } from "./types";
 
 async function request<T>(
@@ -168,6 +174,7 @@ export function useUpdateAliasDisplayName() {
   );
 }
 
+/** Deletes an alias. It stays in Recently deleted for 30 days (useRestoreAlias). */
 export function useDeleteAlias() {
   return useMutation(async (ctx, aliasId: string) =>
     request<void>(ctx, "DELETE", `/api/aliases/${aliasId}`)
@@ -204,5 +211,77 @@ export function useSendEmail() {
         "/api/send-email",
         params
       )
+  );
+}
+
+// ── Recently deleted aliases and contacts ──────────────────────────────
+
+/** Recently deleted aliases that can still be restored (30 days). */
+export function useDeletedAliases(): AsyncState<DeletedAlias[]> {
+  return useAsyncResource<DeletedAlias[]>("/api/aliases/deleted");
+}
+
+export function useRestoreAlias() {
+  return useMutation(async (ctx, deletedId: string) =>
+    request<Alias>(ctx, "POST", `/api/aliases/deleted/${deletedId}/restore`)
+  );
+}
+
+/** Deletes a recently deleted alias for good, releasing the address now. */
+export function useDeleteAliasForever() {
+  return useMutation(async (ctx, deletedId: string) =>
+    request<void>(ctx, "DELETE", `/api/aliases/deleted/${deletedId}`)
+  );
+}
+
+/** Addresses an alias can send to (people whose mail to it was forwarded). */
+export function useAliasContacts(aliasId: string, limit = 20): AsyncState<AliasContact[]> {
+  return useAsyncResource<AliasContact[]>(
+    `/api/aliases/${aliasId}/contacts?limit=${encodeURIComponent(String(limit))}`
+  );
+}
+
+// ── Sender filters (Premium) ───────────────────────────────────────────
+
+export function useSenderFilters(): AsyncState<SenderFilterList> {
+  return useAsyncResource<SenderFilterList>("/api/sender-filters");
+}
+
+export function useAddSenderFilter() {
+  return useMutation(
+    async (
+      ctx,
+      params: { pattern: string; list_type: "allow" | "block"; alias_id?: string }
+    ) => request<SenderFilter>(ctx, "POST", "/api/sender-filters", params)
+  );
+}
+
+export function useDeleteSenderFilter() {
+  return useMutation(async (ctx, filterId: string) =>
+    request<void>(ctx, "DELETE", `/api/sender-filters/${filterId}`)
+  );
+}
+
+// ── Mail rules (Premium) ───────────────────────────────────────────────
+
+export function useRules(): AsyncState<Rule[]> {
+  return useAsyncResource<Rule[]>("/api/rules");
+}
+
+export function useCreateRule() {
+  return useMutation(async (ctx, rule: RuleInput) =>
+    request<Rule>(ctx, "POST", "/api/rules", rule)
+  );
+}
+
+export function useUpdateRule() {
+  return useMutation(async (ctx, ruleId: string, patch: Partial<RuleInput>) =>
+    request<Rule>(ctx, "PATCH", `/api/rules/${ruleId}`, patch)
+  );
+}
+
+export function useDeleteRule() {
+  return useMutation(async (ctx, ruleId: string) =>
+    request<void>(ctx, "DELETE", `/api/rules/${ruleId}`)
   );
 }

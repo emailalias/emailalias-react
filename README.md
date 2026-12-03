@@ -125,6 +125,10 @@ export default function AliasesPage() {
 | `useAliases()` | `GET /api/aliases` |
 | `useDestinations()` | `GET /api/destinations` |
 | `useAvailableDomains()` | `GET /api/aliases/domains` |
+| `useDeletedAliases()` | `GET /api/aliases/deleted` |
+| `useAliasContacts(aliasId, limit?)` | `GET /api/aliases/{id}/contacts` |
+| `useSenderFilters()` | `GET /api/sender-filters` |
+| `useRules()` | `GET /api/rules` |
 
 ### Mutations (return `{ run, loading, error }`)
 
@@ -136,7 +140,16 @@ export default function AliasesPage() {
 | `useDeleteAlias()` | `DELETE /api/aliases/{id}` |
 | `useAddDestination()` | `POST /api/destinations` |
 | `useDeleteDestination()` | `DELETE /api/destinations/{id}` |
-| `useSendEmail()` | `POST /api/send-email` |
+| `useSendEmail()` | `POST /api/send-email` (from an alias on your own domain, to someone who emailed it) |
+| `useRestoreAlias()` | `POST /api/aliases/deleted/{id}/restore` |
+| `useDeleteAliasForever()` | `DELETE /api/aliases/deleted/{id}` |
+| `useAddSenderFilter()` | `POST /api/sender-filters` |
+| `useDeleteSenderFilter()` | `DELETE /api/sender-filters/{id}` |
+| `useCreateRule()` | `POST /api/rules` |
+| `useUpdateRule()` | `PATCH /api/rules/{id}` |
+| `useDeleteRule()` | `DELETE /api/rules/{id}` |
+
+`useRules()` returns each rule's `webhook_secret`. Your proxy can remove it if the signed-in user shouldn't see it.
 
 Full API reference: <https://emailalias.io/documentation>
 
